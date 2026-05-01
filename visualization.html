@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPTICOURIER — Route Visualization</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #0a0e1a; color: #e2e8f0; font-family: system-ui, sans-serif; padding: 16px; }
+        #top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        #title { font-size: 15px; font-weight: 500; color: #e2e8f0; letter-spacing: 0.5px; }
+        #mode-badge { font-size: 11px; padding: 3px 8px; border-radius: 4px; background: #1e293b; color: #94a3b8; border: 0.5px solid #334155; display: none; }
+        #controls { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+        #play-btn { background: #1e40af; border: none; color: #fff; padding: 6px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; opacity: 0.4; pointer-events: none; }
+        #play-btn.ready { opacity: 1; pointer-events: all; }
+        #play-btn:hover { background: #2563eb; }
+        #load-btn { background: transparent; border: 0.5px solid #334155; color: #94a3b8; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+        #load-btn:hover { background: #1e293b; color: #e2e8f0; }
+        #file-input { display: none; }
+        #speed { width: 70px; }
+        #speed-label { font-size: 12px; color: #64748b; }
+        #progress-bar { height: 3px; background: #1e293b; border-radius: 2px; margin-bottom: 12px; }
+        #progress-fill { height: 100%; background: #3b82f6; border-radius: 2px; width: 0%; transition: width 0.1s; }
+        #main { display: flex; gap: 12px; }
+        #map-wrap { flex: 1; position: relative; background: #0d1117; border-radius: 10px; border: 0.5px solid #1e293b; overflow: hidden; }
+        canvas#map { display: block; width: 100%; }
+        #panel { width: 210px; display: flex; flex-direction: column; gap: 8px; }
+        .truck-card { background: #0d1117; border-radius: 8px; border: 0.5px solid #1e293b; padding: 10px 12px; }
+        .truck-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .truck-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .truck-name { font-size: 13px; font-weight: 500; color: #e2e8f0; }
+        .truck-cap { font-size: 11px; color: #475569; margin-left: auto; }
+        .stat-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+        .stat-label { font-size: 11px; color: #475569; }
+        .stat-val { font-size: 11px; font-weight: 500; color: #94a3b8; }
+        .stat-bar { height: 3px; background: #1e293b; border-radius: 2px; margin-top: 6px; }
+        .stat-bar-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+        #summary { background: #0d1117; border-radius: 8px; border: 0.5px solid #1e293b; padding: 10px 12px; }
+        .sum-label { font-size: 11px; color: #475569; margin-bottom: 2px; }
+        .sum-val { font-size: 18px; font-weight: 500; color: #e2e8f0; }
+        .sum-sub { font-size: 11px; color: #334155; margin-top: 1px; }
+        #drop-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; cursor: pointer; }
+        #drop-icon { width: 48px; height: 48px; border-radius: 50%; background: #1e293b; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+        #drop-text { font-size: 13px; color: #475569; text-align: center; line-height: 1.6; }
+        #drop-hint { font-size: 11px; color: #334155; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div id="top">
+    <span id="title">OPTICOURIER</span>
+    <span id="mode-badge">MODE</span>
+    <div id="controls">
+        <span id="speed-label">Speed</span>
+        <input type="range" id="speed" min="0.5" max="4" step="0.5" value="1">
+        <button id="play-btn">Play</button>
+        <button id="load-btn">Load routes.json</button>
+        <input type="file" id="file-input" accept=".json">
+    </div>
+</div>
+
+<div id="progress-bar"><div id="progress-fill"></div></div>
+
+<div id="main">
+    <div id="map-wrap">
+        <canvas id="map"></canvas>
+        <div id="drop-overlay">
+            <div id="drop-icon">📦</div>
+            <div id="drop-text">Load your routes.json<br>to start the simulation</div>
+            <div id="drop-hint">Run the C++ program first to generate routes.json</div>
+        </div>
+    </div>
+    <div id="panel">
+        <div id="summary">
+            <div class="sum-label">Makespan</div>
+            <div class="sum-val" id="sum-makespan">—</div>
+            <div class="sum-sub">all trucks simultaneous</div>
+        </div>
+        <div id="truck-cards"></div>
+    </div>
+</div>
+
+<script>
+    const COLORS = ['#ef4444','#3b82f6','#22c55e','#f59e0b','#a855f7','#ec4899'];
+    const GLOW   = ['#ef444444','#3b82f644','#22c55e44','#f59e0b44','#a855f744','#ec489944'];
+
+    const ROMANIA = [
+        [0.08,0.48],[0.10,0.38],[0.14,0.28],[0.20,0.18],[0.28,0.10],
+        [0.36,0.06],[0.46,0.04],[0.56,0.06],[0.64,0.04],[0.72,0.08],
+        [0.80,0.12],[0.88,0.18],[0.94,0.28],[0.98,0.38],[0.96,0.50],
+        [0.98,0.60],[0.94,0.70],[0.90,0.78],[0.86,0.86],[0.78,0.94],
+        [0.68,0.98],[0.56,0.98],[0.44,0.96],[0.34,0.92],[0.24,0.88],
+        [0.16,0.82],[0.10,0.74],[0.06,0.64],[0.06,0.54],[0.08,0.48]
+    ];
+
+    const canvas = document.getElementById('map');
+    const ctx    = canvas.getContext('2d');
+    const W = 640, H = 460;
+    canvas.width = W; canvas.height = H;
+    const PAD = 44;
+    function cx(x){ return PAD + x * (W - PAD * 2); }
+    function cy(y){ return PAD + y * (H - PAD * 2); }
+
+    let DATA    = null;
+    let trucks  = [];
+    let playing = false;
+    let t       = 0;
+    let lastTs  = null;
+    let speed   = 1;
+    let animId  = null;
+    const DURATION = 30000;
+
+    // ── Load and initialize data ──
+    function loadData(json) {
+        DATA = json;
+        trucks = DATA.trucks.map((tr, i) => ({
+            ...tr,
+            color: COLORS[i % COLORS.length],
+            glow:  GLOW[i % GLOW.length],
+            pos: { x: cx(DATA.cities[tr.route[0]].x), y: cy(DATA.cities[tr.route[0]].y) },
+            seg: 0,
+            segT: 0
+        }));
+
+        document.getElementById('drop-overlay').style.display = 'none';
+        document.getElementById('mode-badge').style.display   = 'inline';
+        document.getElementById('mode-badge').textContent     = DATA.mode;
+        document.getElementById('sum-makespan').textContent   =
+            DATA.mode === 'TIME'
+                ? DATA.makespan.toFixed(2) + ' h'
+                : DATA.makespan.toFixed(0) + ' km';
+
+        document.getElementById('play-btn').classList.add('ready');
+        buildCards();
+        drawFrame();
+    }
+
+    // ── Build stat cards ──
+    function buildCards() {
+        const el = document.getElementById('truck-cards');
+        el.innerHTML = '';
+        trucks.forEach((tr, i) => {
+            el.innerHTML += `
+        <div class="truck-card">
+          <div class="truck-header">
+            <div class="truck-dot" style="background:${tr.color}"></div>
+            <span class="truck-name">Truck ${tr.id}</span>
+            <span class="truck-cap">cap ${tr.capacity}</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Collets</span>
+            <span class="stat-val" id="col-${i}">0 / ${tr.totalCollected}</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Distance</span>
+            <span class="stat-val" id="dst-${i}">0 km</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Time</span>
+            <span class="stat-val" id="tim-${i}">0.0 h</span>
+          </div>
+          <div class="stat-bar">
+            <div class="stat-bar-fill" id="bar-${i}" style="background:${tr.color};width:0%"></div>
+          </div>
+        </div>`;
+        });
+    }
+
+    // ── Update stat cards each frame ──
+    function updateCards() {
+        trucks.forEach((tr, i) => {
+            const prog = Math.min(tr.seg / (tr.route.length - 1), 1);
+            document.getElementById(`col-${i}`).textContent =
+                Math.round(tr.totalCollected * prog) + ' / ' + tr.totalCollected;
+            document.getElementById(`dst-${i}`).textContent =
+                Math.round(tr.totalDistance * prog) + ' km';
+            document.getElementById(`tim-${i}`).textContent =
+                (tr.totalTime * prog).toFixed(1) + ' h';
+            document.getElementById(`bar-${i}`).style.width = (prog * 100) + '%';
+        });
+    }
+
+    // ── Draw map frame ──
+    function drawFrame() {
+        ctx.clearRect(0, 0, W, H);
+
+        // Romania outline
+        ctx.beginPath();
+        ROMANIA.forEach((p, i) =>
+            i === 0 ? ctx.moveTo(cx(p[0]), cy(p[1])) : ctx.lineTo(cx(p[0]), cy(p[1]))
+        );
+        ctx.closePath();
+        ctx.fillStyle   = '#0f172a'; ctx.fill();
+        ctx.strokeStyle = '#1e3a5f'; ctx.lineWidth = 1; ctx.stroke();
+
+        if (!DATA) return;
+
+        // All city dots
+        DATA.cities.forEach(c => {
+            ctx.beginPath();
+            ctx.arc(cx(c.x), cy(c.y), 2, 0, Math.PI * 2);
+            ctx.fillStyle = '#334155';
+            ctx.fill();
+        });
+
+        // Drawn route trails
+        trucks.forEach(tr => {
+            if (tr.seg < 1) return;
+            ctx.beginPath();
+            ctx.moveTo(cx(DATA.cities[tr.route[0]].x), cy(DATA.cities[tr.route[0]].y));
+            for (let s = 1; s <= tr.seg; s++)
+                ctx.lineTo(cx(DATA.cities[tr.route[s]].x), cy(DATA.cities[tr.route[s]].y));
+            ctx.strokeStyle = tr.color + '77';
+            ctx.lineWidth   = 1.5;
+            ctx.stroke();
+        });
+
+        // Truck glowing dots
+        const labeledCities = new Set();
+        trucks.forEach(tr => {
+            const x = tr.pos.x, y = tr.pos.y;
+            const pulse = 0.5 + 0.5 * Math.sin(Date.now() / 300);
+            ctx.beginPath(); ctx.arc(x, y, 8 + pulse * 3, 0, Math.PI * 2);
+            ctx.fillStyle = tr.glow; ctx.fill();
+            ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2);
+            ctx.fillStyle = tr.color; ctx.fill();
+            if (tr.seg < tr.route.length) labeledCities.add(tr.route[tr.seg]);
+        });
+
+        // Depot marker
+        const depot = DATA.trucks[0].route[0];
+        ctx.beginPath();
+        ctx.arc(cx(DATA.cities[depot].x), cy(DATA.cities[depot].y), 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#f59e0b'; ctx.fill();
+        ctx.fillStyle = '#f59e0b';
+        ctx.font      = 'bold 10px system-ui, sans-serif';
+        ctx.fillText('depot', cx(DATA.cities[depot].x) + 7, cy(DATA.cities[depot].y) + 4);
+
+        // City labels near active trucks
+        labeledCities.forEach(ci => {
+            if (ci === depot) return;
+            const c = DATA.cities[ci];
+            ctx.fillStyle = '#94a3b8';
+            ctx.font      = '10px system-ui, sans-serif';
+            ctx.fillText(c.name, cx(c.x) + 6, cy(c.y) - 4);
+        });
+    }
+
+    // ── Animation loop ──
+    function tick(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = (ts - lastTs) * speed;
+        lastTs = ts;
+        t = Math.min(t + dt, DURATION);
+
+        const prog = t / DURATION;
+        document.getElementById('progress-fill').style.width = (prog * 100) + '%';
+
+        trucks.forEach(tr => {
+            const totalSegs = tr.route.length - 1;
+            const globalSeg = prog * totalSegs;
+            tr.seg  = Math.floor(globalSeg);
+            tr.segT = globalSeg - tr.seg;
+            if (tr.seg >= totalSegs) {
+                tr.seg = totalSegs; tr.segT = 0;
+                tr.pos = {
+                    x: cx(DATA.cities[tr.route[totalSegs]].x),
+                    y: cy(DATA.cities[tr.route[totalSegs]].y)
+                };
+            } else {
+                const a = DATA.cities[tr.route[tr.seg]];
+                const b = DATA.cities[tr.route[tr.seg + 1]];
+                tr.pos = {
+                    x: cx(a.x) + (cx(b.x) - cx(a.x)) * tr.segT,
+                    y: cy(a.y) + (cy(b.y) - cy(a.y)) * tr.segT
+                };
+            }
+        });
+
+        drawFrame();
+        updateCards();
+
+        if (t < DURATION && playing) {
+            animId = requestAnimationFrame(tick);
+        } else if (t >= DURATION) {
+            playing = false;
+            document.getElementById('play-btn').textContent = 'Replay';
+        }
+    }
+
+    // ── Controls ──
+    document.getElementById('play-btn').addEventListener('click', () => {
+        if (!DATA) return;
+        if (!playing) {
+            if (t >= DURATION) {
+                t = 0; lastTs = null;
+                trucks.forEach(tr => {
+                    tr.seg = 0; tr.segT = 0;
+                    tr.pos = {
+                        x: cx(DATA.cities[tr.route[0]].x),
+                        y: cy(DATA.cities[tr.route[0]].y)
+                    };
+                });
+            }
+            playing = true; lastTs = null;
+            document.getElementById('play-btn').textContent = 'Pause';
+            animId = requestAnimationFrame(tick);
+        } else {
+            playing = false;
+            document.getElementById('play-btn').textContent = 'Play';
+            cancelAnimationFrame(animId);
+        }
+    });
+
+    document.getElementById('speed').addEventListener('input', e => {
+        speed = parseFloat(e.target.value);
+    });
+
+    document.getElementById('load-btn').addEventListener('click', () => {
+        document.getElementById('file-input').click();
+    });
+
+    document.getElementById('file-input').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+            try {
+                const json = JSON.parse(ev.target.result);
+                t = 0; lastTs = null; playing = false;
+                cancelAnimationFrame(animId);
+                document.getElementById('play-btn').textContent = 'Play';
+                document.getElementById('progress-fill').style.width = '0%';
+                loadData(json);
+            } catch (err) {
+                alert('Invalid JSON. Make sure you selected routes.json generated by the C++ program.');
+            }
+        };
+        reader.readAsText(file);
+    });
+
+    // Initial draw (empty map)
+    drawFrame();
+</script>
+</body>
+</html>

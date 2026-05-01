@@ -1,0 +1,10 @@
+Bucuresti
+3 T
+50 80 60
+Brasov | 120
+Cluj-Napoca | 95
+Iasi | 200
+Constanta | 80
+Timisoara | 150
+Sibiu | 60
+Galati | 110

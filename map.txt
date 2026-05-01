@@ -1,0 +1,156 @@
+# ─────────────────────────────────────────────
+# Romanian City Road Network
+# Format: CityA | CityB | distance (km) | type (H = highway, N = normal)
+# ─────────────────────────────────────────────
+
+# === BUCURESTI CONNECTIONS ===
+Bucuresti | Ploiesti | 60 | H
+Bucuresti | Giurgiu | 64 | N
+Bucuresti | Alexandria | 89 | N
+Bucuresti | Pitesti | 114 | H
+Bucuresti | Targoviste | 82 | N
+Bucuresti | Slobozia | 116 | H
+Bucuresti | Constanta | 225 | H
+
+# === PLOIESTI CONNECTIONS ===
+Ploiesti | Buzau | 75 | N
+Ploiesti | Brasov | 105 | N
+Ploiesti | Targoviste | 50 | N
+Ploiesti | Sinaia | 45 | H
+
+# === BRASOV CONNECTIONS ===
+Brasov | Sinaia | 48 | H
+Brasov | Sfantu Gheorghe | 30 | N
+Brasov | Miercurea Ciuc | 93 | N
+Brasov | Sibiu | 147 | H
+Brasov | Campulung | 121 | N
+
+# === SIBIU CONNECTIONS ===
+Sibiu | Medias | 52 | N
+Sibiu | Alba Iulia | 74 | H
+Sibiu | Ramnicu Valcea | 145 | N
+Sibiu | Deva | 107 | H
+
+# === CLUJ-NAPOCA CONNECTIONS ===
+Cluj-Napoca | Turda | 30 | H
+Cluj-Napoca | Dej | 60 | N
+Cluj-Napoca | Zalau | 83 | N
+Cluj-Napoca | Bistrita | 97 | N
+Cluj-Napoca | Alba Iulia | 104 | H
+
+# === TIMISOARA CONNECTIONS ===
+Timisoara | Lugoj | 46 | H
+Timisoara | Arad | 54 | H
+Timisoara | Resita | 114 | N
+
+# === IASI CONNECTIONS ===
+Iasi | Botosani | 43 | N
+Iasi | Suceava | 90 | N
+Iasi | Vaslui | 76 | N
+Iasi | Piatra Neamt | 118 | N
+
+# === CONSTANTA CONNECTIONS ===
+Constanta | Mangalia | 44 | H
+Constanta | Tulcea | 130 | N
+Constanta | Cernavoda | 60 | H
+Constanta | Slobozia | 130 | H
+
+# === CRAIOVA CONNECTIONS ===
+Craiova | Pitesti | 114 | H
+Craiova | Targu Jiu | 80 | N
+Craiova | Drobeta-Turnu Severin | 113 | N
+Craiova | Alexandria | 87 | N
+
+# === GALATI CONNECTIONS ===
+Galati | Braila | 24 | N
+Galati | Focsani | 80 | N
+Galati | Vaslui | 103 | N
+Galati | Tulcea | 92 | N
+
+# === PITESTI CONNECTIONS ===
+Pitesti | Ramnicu Valcea | 82 | H
+Pitesti | Campulung | 51 | N
+Pitesti | Alexandria | 89 | N
+
+# === BACAU CONNECTIONS ===
+Bacau | Piatra Neamt | 48 | N
+Bacau | Onesti | 43 | N
+Bacau | Vaslui | 92 | N
+Bacau | Roman | 38 | N
+
+# === TARGU MURES CONNECTIONS ===
+Targu Mures | Sibiu | 103 | N
+Targu Mures | Alba Iulia | 98 | N
+Targu Mures | Bistrita | 100 | N
+Targu Mures | Miercurea Ciuc | 105 | N
+Targu Mures | Medias | 40 | N
+
+# === ORADEA CONNECTIONS ===
+Oradea | Arad | 150 | H
+Oradea | Cluj-Napoca | 151 | H
+Oradea | Zalau | 82 | N
+Oradea | Satu Mare | 112 | N
+
+# === ARAD CONNECTIONS ===
+Arad | Deva | 93 | H
+Arad | Lugoj | 68 | H
+
+# === BAIA MARE CONNECTIONS ===
+Baia Mare | Satu Mare | 52 | N
+Baia Mare | Cluj-Napoca | 165 | N
+Baia Mare | Bistrita | 118 | N
+Baia Mare | Dej | 80 | N
+
+# === BUZAU CONNECTIONS ===
+Buzau | Braila | 72 | N
+Buzau | Focsani | 62 | N
+Buzau | Slobozia | 98 | N
+
+# === BOTOSANI CONNECTIONS ===
+Botosani | Suceava | 43 | N
+
+# === SUCEAVA CONNECTIONS ===
+Suceava | Piatra Neamt | 111 | N
+Suceava | Bistrita | 170 | N
+
+# === DEVA CONNECTIONS ===
+Deva | Hunedoara | 18 | N
+Deva | Alba Iulia | 68 | H
+
+# === TARGU JIU CONNECTIONS ===
+Targu Jiu | Drobeta-Turnu Severin | 108 | N
+Targu Jiu | Ramnicu Valcea | 111 | N
+
+# === FOCSANI CONNECTIONS ===
+Focsani | Onesti | 72 | N
+
+# === BRAILA CONNECTIONS ===
+Braila | Slobozia | 87 | N
+
+# === RAMNICU VALCEA CONNECTIONS ===
+Ramnicu Valcea | Campulung | 91 | N
+
+# === RESITA CONNECTIONS ===
+Resita | Drobeta-Turnu Severin | 148 | N
+Resita | Lugoj | 75 | N
+
+# === ALBA IULIA CONNECTIONS ===
+Alba Iulia | Turda | 57 | N
+
+# === ZALAU CONNECTIONS ===
+Zalau | Dej | 60 | N
+
+# === CERNAVODA CONNECTIONS ===
+Cernavoda | Slobozia | 65 | N
+
+# === ROMAN CONNECTIONS ===
+Roman | Piatra Neamt | 46 | N
+
+# === SFANTU GHEORGHE CONNECTIONS ===
+Sfantu Gheorghe | Miercurea Ciuc | 63 | N
+
+# === ONESTI CONNECTIONS ===
+Onesti | Miercurea Ciuc | 98 | N
+
+# === TURDA CONNECTIONS ===
+Turda | Dej | 50 | N
