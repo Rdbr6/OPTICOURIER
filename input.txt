@@ -1,10 +1,23 @@
 Bucuresti
-3 T
-50 80 60
-Brasov | 120
-Cluj-Napoca | 95
+5 T
+80 120 60 100 90
+Cluj-Napoca | 150
+Timisoara | 180
 Iasi | 200
-Constanta | 80
-Timisoara | 150
-Sibiu | 60
-Galati | 110
+Constanta | 130
+Craiova | 110
+Brasov | 160
+Galati | 140
+Oradea | 90
+Bacau | 120
+Targu Mures | 100
+Suceava | 80
+Pitesti | 70
+Sibiu | 110
+Deva | 90
+Botosani | 60
+Focsani | 80
+Braila | 100
+Arad | 130
+Ramnicu Valcea | 70
+Buzau | 80
